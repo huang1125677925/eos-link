@@ -108,7 +108,7 @@
     <!-- PTP/IP (EOS M3 and older bodies) -->
     <string name="mode_ccapi">CCAPI 机型（M50 II / R 系列等）</string>
     <string name="mode_ptp">PTP/IP（M3 / 初代 M50 等老机型）</string>
-    <string name="ptp_hint">EOS M3 等老机型使用 PTP/IP 协议（端口 15740）。请先在相机菜单中进入 Wi-Fi → 连接至智能手机/电脑的遥控画面，并在相机屏幕上查看其 IP 地址；手机与相机连接同一路由器或相机热点后再连接。</string>
+    <string name="ptp_hint">EOS M3 使用 PTP/IP（端口 15740）。请在相机 Wi-Fi 功能中选择「遥控（EOS Utility）」并进入配对/等待连接画面（不要选「连接智能手机」）。手机与相机连接同一路由器或相机热点，首次连接请在相机上确认新设备。</string>
     <string name="ptp_scan">自动搜索局域网相机（端口 15740）</string>
     <string name="ptp_scanning">正在搜索…</string>
     <string name="ptp_scan_not_found">未在当前网段发现 PTP/IP 相机，请确认相机处于 Wi-Fi 遥控等待画面，并手动输入相机 IP</string>

@@ -41,11 +41,15 @@ class PtpIpClient(
     private val host: String,
     private val port: Int = DEFAULT_PORT,
     private val clientName: String = "EOS-LINK",
+    persistentGuid: ByteArray? = null,
+    private val onStage: ((String) -> Unit)? = null,
 ) : Closeable {
 
     data class Response(val code: Int, val transactionId: Long, val params: List<Long>)
 
-    private val guid: ByteArray = ByteArray(16).also { Random.nextBytes(it) }
+    // Canon pairs the camera to the client GUID + name. The same values must be reused later.
+    private val guid: ByteArray = persistentGuid?.takeIf { it.size == 16 }?.copyOf()
+        ?: ByteArray(16).also { Random.nextBytes(it) }
     private var cmdSocket: Socket? = null
     private var eventSocket: Socket? = null
     private lateinit var input: InputStream
@@ -59,14 +63,23 @@ class PtpIpClient(
 
     /** Opens TCP connections, performs PTP/IP discovery handshake and a PTP OpenSession. */
     fun connect() {
+        onStage?.invoke("正在连接 $host:$port")
         val cmd = Socket()
         cmd.tcpNoDelay = true
-        cmd.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
-        cmd.soTimeout = READ_TIMEOUT_MS
+        try {
+            cmd.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+        } catch (e: Exception) {
+            val reason = if (e.message?.contains("ECONNREFUSED", true) == true)
+                "相机可达，但没有开放 PTP/IP 端口 $port。EOS M3 请从「连接智能手机」退出，改选 Wi-Fi 功能中的「遥控（EOS Utility）」，直到出现配对/等待连接画面。"
+            else e.message ?: "TCP 连接失败"
+            throw PtpException(reason, cause = e)
+        }
+        cmd.soTimeout = HANDSHAKE_TIMEOUT_MS
         cmdSocket = cmd
         output = cmd.getOutputStream()
         input = cmd.getInputStream()
 
+        onStage?.invoke("正在与相机配对（请在相机上确认新设备）")
         val initPacket = buildInitCommand()
         output.write(initPacket)
         output.flush()
@@ -84,12 +97,19 @@ class PtpIpClient(
         @Suppress("UNUSED_VARIABLE")
         val cameraName = PtpCodec.decodeUtf16Z(ack.payload, 20)
 
+        onStage?.invoke("配对握手成功，正在建立事件通道")
         openEventConnection(pipeId)
 
+        onStage?.invoke("正在打开 PTP 会话")
         val resp = transaction(OC_OPEN_SESSION, listOf(sessionId), expectData = false)
         if (resp.code != RC_OK && resp.code != RC_SESSION_ALREADY_OPEN) {
             throw PtpException(PtpException.responseMessage(resp.code), resp.code)
         }
+        // Canon requires these two vendor operations before its full PTP object interface is usable.
+        // They are best-effort for non-Canon PTP/IP devices.
+        runCatching { transaction(OC_SET_REMOTE_MODE, listOf(1), expectData = false) }
+        runCatching { transaction(OC_SET_EVENT_MODE, listOf(1), expectData = false) }
+        cmd.soTimeout = READ_TIMEOUT_MS
     }
 
     private fun buildInitCommand(): ByteArray {
@@ -346,6 +366,9 @@ class PtpIpClient(
 
         private const val CONNECT_TIMEOUT_MS = 6000
         private const val READ_TIMEOUT_MS = 60_000
+        private const val HANDSHAKE_TIMEOUT_MS = 15_000
+        private const val OC_SET_REMOTE_MODE = 0x9114
+        private const val OC_SET_EVENT_MODE = 0x9115
         private const val HEADER_LENGTH = 8
         private const val MAX_PACKET_LENGTH = 16L * 1024 * 1024
         private const val INIT_CMD_NAME_OFFSET = 24

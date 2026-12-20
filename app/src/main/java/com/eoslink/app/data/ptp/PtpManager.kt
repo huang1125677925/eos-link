@@ -51,6 +51,9 @@ object PtpManager {
     private val _connection = MutableStateFlow(PtpConnectionState())
     val connection: StateFlow<PtpConnectionState> = _connection
 
+    private val _stage = MutableStateFlow("")
+    val stage: StateFlow<String> = _stage
+
     private val _items = MutableStateFlow<List<PtpMedia>>(emptyList())
     val items: StateFlow<List<PtpMedia>> = _items
 
@@ -84,10 +87,22 @@ object PtpManager {
                     "如果相机连的是路由器：请确认相机与手机连的是同一个路由器，并在相机 Wi-Fi 设置里查看相机拿到的 IP。"
             }
             raw.contains("timeout", true) || raw.contains("timed out", true) -> {
-                "连接 $host 超时：请确认该 IP 是相机当前地址、相机仍停在「等待连接」画面，并关闭官方 Camera Connect / 电脑 EOS Utility 等其他占用相机的连接后再试。"
+                "连接 $host 超时（当前步骤：${_stage.value}）。EOS M3 请改选 Wi-Fi 功能里的「遥控（EOS Utility）」并进入配对/等待画面，不要使用「连接智能手机」；首次连接时请在相机上确认新设备。若相机曾拒绝连接，请删除该连接设置后重新配对。"
             }
             else -> raw.ifBlank { "PTP/IP 连接失败" }
         }
+    }
+
+    private fun pairedGuid(context: Context): ByteArray {
+        val prefs = context.getSharedPreferences("eos_link_prefs", Context.MODE_PRIVATE)
+        val saved = prefs.getString("ptp_guid", null)
+        if (saved != null) {
+            runCatching { android.util.Base64.decode(saved, android.util.Base64.DEFAULT) }
+                .getOrNull()?.takeIf { it.size == 16 }?.let { return it }
+        }
+        val guid = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        prefs.edit().putString("ptp_guid", android.util.Base64.encodeToString(guid, android.util.Base64.NO_WRAP)).apply()
+        return guid
     }
 
     suspend fun connect(context: Context, host: String, port: Int = PtpIpClient.DEFAULT_PORT) {
@@ -97,11 +112,12 @@ object PtpManager {
         _connection.value = PtpConnectionState(PtpPhase.CONNECTING, host = host)
         withContext(Dispatchers.IO) {
             runCatching { WifiUtils.bindToActiveWifi(ctx) }
-            val c = PtpIpClient(host, port)
+            val c = PtpIpClient(host, port, persistentGuid = pairedGuid(ctx)) { _stage.value = it }
             try {
                 c.connect()
                 val info = runCatching { c.getDeviceInfo() }.getOrNull()
                 client = c
+                _stage.value = "连接成功，正在读取相机照片"
                 _connection.value = PtpConnectionState(
                     phase = PtpPhase.CONNECTED,
                     host = host,
@@ -250,6 +266,13 @@ object PtpManager {
         withContext(Dispatchers.IO) {
             val ctx = context.applicationContext
             runCatching { WifiUtils.bindToActiveWifi(ctx) }
+            _stage.value = "正在通过 UPnP 搜索相机"
+            val announced = PtpDiscovery.discover(ctx)
+            announced.firstOrNull()?.host?.let {
+                _stage.value = "通过 UPnP 发现相机 $it"
+                return@withContext it
+            }
+            _stage.value = "UPnP 未发现相机，正在扫描当前 Wi-Fi 网段"
             val seeds = WifiUtils.localCameraCandidates(ctx)
             val phoneIp = WifiUtils.wifiIpAddress(ctx)
             val prefixes = (seeds + listOfNotNull(phoneIp)).mapNotNull { ip ->

@@ -66,6 +66,21 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
             }
         }
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                PtpManager.stage.collect { stage ->
+                    if (ptpMode && stage.isNotBlank() &&
+                        (PtpManager.connection.value.phase == com.eoslink.app.data.ptp.PtpPhase.CONNECTING ||
+                            scanJob?.isActive == true)
+                    ) {
+                        binding.btnPtpScan.text = stage
+                        binding.tvConnectingHint.text = stage
+                        binding.tvConnectingHint.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+
         val granted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
         val prefs = requireContext().getSharedPreferences("eos_link_prefs", android.content.Context.MODE_PRIVATE)
