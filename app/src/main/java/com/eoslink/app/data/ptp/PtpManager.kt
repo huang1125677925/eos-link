@@ -66,14 +66,37 @@ object PtpManager {
 
     @Volatile
     private var client: PtpIpClient? = null
+    @Volatile
+    private var appContext: Context? = null
 
     fun isConnected(): Boolean = _connection.value.phase == PtpPhase.CONNECTED
 
+    /** Human readable reason for a failed TCP connect, based on the phone's current Wi-Fi address. */
+    private fun friendlyConnectError(e: Exception, host: String, context: Context): String {
+        val raw = e.message ?: ""
+        val phoneIp = WifiUtils.wifiIpAddress(context)
+        return when {
+            raw.contains("EHOSTUNREACH", true) || raw.contains("ENETUNREACH", true) ||
+                raw.contains("No route to host", true) || raw.contains("Network is unreachable", true) -> {
+                val phone = phoneIp ?: "未连接 Wi-Fi"
+                "连接不到 $host：手机当前 Wi-Fi 地址是 $phone，和相机不在同一个网络。\n\n" +
+                    "如果相机发的是自己的 Wi-Fi 热点（EOS M3 相机屏幕会显示热点名和密码）：请先在手机系统的 Wi-Fi 设置里连接相机热点（提示无互联网时选「保持连接」），再回来点「自动搜索局域网相机」。\n\n" +
+                    "如果相机连的是路由器：请确认相机与手机连的是同一个路由器，并在相机 Wi-Fi 设置里查看相机拿到的 IP。"
+            }
+            raw.contains("timeout", true) || raw.contains("timed out", true) -> {
+                "连接 $host 超时：请确认该 IP 是相机当前地址、相机仍停在「等待连接」画面，并关闭官方 Camera Connect / 电脑 EOS Utility 等其他占用相机的连接后再试。"
+            }
+            else -> raw.ifBlank { "PTP/IP 连接失败" }
+        }
+    }
+
     suspend fun connect(context: Context, host: String, port: Int = PtpIpClient.DEFAULT_PORT) {
-        disconnectInternal()
+        disconnectInternal(context)
+        val ctx = context.applicationContext
+        appContext = ctx
         _connection.value = PtpConnectionState(PtpPhase.CONNECTING, host = host)
         withContext(Dispatchers.IO) {
-            runCatching { WifiUtils.bindToActiveWifi(context.applicationContext) }
+            runCatching { WifiUtils.bindToActiveWifi(ctx) }
             val c = PtpIpClient(host, port)
             try {
                 c.connect()
@@ -86,27 +109,29 @@ object PtpManager {
                 )
             } catch (e: Exception) {
                 runCatching { c.close() }
+                val friendly = friendlyConnectError(e, host, ctx)
                 _connection.value = PtpConnectionState(
                     phase = PtpPhase.ERROR,
                     host = host,
-                    message = e.message ?: "连接失败",
+                    message = friendly,
                 )
-                throw e
+                throw PtpException(friendly, cause = e)
             }
         }
     }
 
     fun disconnect() {
-        disconnectInternal()
+        disconnectInternal(appContext)
         _connection.value = PtpConnectionState()
         _items.value = emptyList()
         _downloads.value = emptyMap()
         thumbnailCache.evictAll()
     }
 
-    private fun disconnectInternal() {
+    private fun disconnectInternal(context: Context? = null) {
         client?.let { runCatching { it.close() } }
         client = null
+        context?.let { runCatching { WifiUtils.unbind(it) } }
     }
 
     /** Enumerates all photo/video objects across all storages via GetObjectHandles. */
@@ -223,13 +248,16 @@ object PtpManager {
     /** TCP-connect scan of the /24 subnet derived from the current gateway/DHCP address. */
     suspend fun scanNetwork(context: Context, port: Int = PtpIpClient.DEFAULT_PORT): String? =
         withContext(Dispatchers.IO) {
-            val seeds = WifiUtils.localCameraCandidates(context)
-            val prefixes = seeds.mapNotNull { ip ->
+            val ctx = context.applicationContext
+            runCatching { WifiUtils.bindToActiveWifi(ctx) }
+            val seeds = WifiUtils.localCameraCandidates(ctx)
+            val phoneIp = WifiUtils.wifiIpAddress(ctx)
+            val prefixes = (seeds + listOfNotNull(phoneIp)).mapNotNull { ip ->
                 val parts = ip.split(".")
                 if (parts.size == 4) "${parts[0]}.${parts[1]}.${parts[2]}." else null
             }.distinct()
             val targets = LinkedHashSet<String>()
-            // Common Canon PTP/IP camera addresses first.
+            // Common Canon PTP/IP camera addresses first, then the phone's own subnet.
             listOf("192.168.1.1", "192.168.1.2", "192.168.0.1", "192.168.0.2").forEach { targets.add(it) }
             prefixes.forEach { p -> for (i in 1..254) targets.add("$p$i") }
             targets.addAll(seeds)

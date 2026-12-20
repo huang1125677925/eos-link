@@ -113,6 +113,12 @@
     <string name="ptp_scanning">正在搜索…</string>
     <string name="ptp_scan_not_found">未在当前网段发现 PTP/IP 相机，请确认相机处于 Wi-Fi 遥控等待画面，并手动输入相机 IP</string>
     <string name="ptp_connect">连接老款相机（PTP/IP）</string>
+    <string name="ptp_subnet_title">手机和相机不在同一网段</string>
+    <string name="ptp_subnet_msg">手机当前 Wi-Fi 地址是 %1$s，而相机地址填的是 %2$s，两者不在同一个网络，直接连接一定失败。\n\n① 相机发自己的 Wi-Fi 热点（EOS M3 常见，屏幕会显示热点名和密码）：请到手机系统 Wi-Fi 设置里连接相机热点（提示无互联网时选「保持连接」），再回来点「自动搜索」。\n\n② 相机连的是路由器：相机 IP 应该是 %3$s.x 开头，可在相机 Wi-Fi 设置或路由器后台查看，也可以点「自动搜索」自动发现。</string>
+    <string name="ptp_subnet_scan">自动搜索</string>
+    <string name="ptp_subnet_force">仍然尝试</string>
+    <string name="ptp_scan_found">发现相机：%1$s，正在连接…</string>
+    <string name="ptp_scan_none">没有搜到 PTP/IP 相机。请检查：手机是否连着相机热点（或与相机同一路由器）、相机是否停在「等待连接」画面。</string>
     <string name="ptp_connecting">正在通过 PTP/IP 连接相机…</string>
     <string name="ptp_connected">已通过 PTP/IP 连接 %1$s</string>
     <string name="ptp_title">相机照片（PTP/IP）</string>

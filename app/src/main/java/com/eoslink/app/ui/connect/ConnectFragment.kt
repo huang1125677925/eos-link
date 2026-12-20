@@ -83,6 +83,7 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
     override fun onResume() {
         super.onResume()
         updateWifiInfo()
+        refreshPtpHint()
     }
 
     override fun onDestroyView() {
@@ -191,6 +192,35 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
             b.etPort.setText("8080")
         }
         b.btnConnect.text = getString(if (ptp) R.string.ptp_connect else R.string.btn_connect)
+        if (ptp) refreshPtpHint()
+    }
+
+    /** Updates the PTP hint with the phone's current Wi-Fi name and IP, so the user can compare. */
+    private fun refreshPtpHint() {
+        val b = _binding ?: return
+        if (!ptpMode) return
+        val context = requireContext()
+        val ip = WifiUtils.wifiIpAddress(context)
+        val ssid = WifiUtils.currentSsid(context)
+        val base = getString(R.string.ptp_hint)
+        b.tvPtpHint.text = if (ip != null) {
+            val wifi = if (ssid.isNullOrBlank()) "Wi-Fi" else "「$ssid」"
+            val looksLikeCamera = ssid?.uppercase()?.let { it.contains("EOS") || it.contains("CANON") } == true
+            val extra = if (looksLikeCamera) "" else
+                "\n手机目前连的是$wifi，不是相机热点；若相机没有连同一个路由器，请先在手机 Wi-Fi 设置里连接相机热点。"
+            "$base\n\n手机当前：$wifi，IP $ip$extra"
+        } else {
+            "$base\n\n手机当前没有连接 Wi-Fi，请先连接相机热点或与相机相同的路由器。"
+        }
+    }
+
+    /** True when [host] is in a different /24 than the phone's Wi-Fi address. */
+    private fun subnetMismatch(host: String): Pair<String, String>? {
+        val phoneIp = WifiUtils.wifiIpAddress(requireContext()) ?: return null
+        val a = host.substringBeforeLast('.', "")
+        val b = phoneIp.substringBeforeLast('.', "")
+        if (a.isEmpty() || b.isEmpty() || a == b) return null
+        return phoneIp to a
     }
 
     private fun scanPtpCamera() {
@@ -204,9 +234,9 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
                 val found = PtpManager.scanNetwork(requireContext())
                 if (found != null) {
                     binding.etHost.setText(found)
-                    Toast.makeText(requireContext(), "发现相机：$found", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.ptp_scan_found, found), Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(requireContext(), R.string.ptp_scan_not_found, Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), R.string.ptp_scan_none, Toast.LENGTH_LONG).show()
                 }
             } finally {
                 btn.isEnabled = true
@@ -223,6 +253,23 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
             return
         }
         val port = binding.etPort.text?.toString()?.trim()?.toIntOrNull() ?: 15740
+        val mismatch = subnetMismatch(host)
+        if (mismatch != null) {
+            val (phoneIp, _) = mismatch
+            val phonePrefix = phoneIp.substringBeforeLast('.', phoneIp)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.ptp_subnet_title)
+                .setMessage(getString(R.string.ptp_subnet_msg, phoneIp, host, phonePrefix))
+                .setPositiveButton(R.string.ptp_subnet_scan) { _, _ -> scanPtpCamera() }
+                .setNegativeButton(R.string.ptp_subnet_force) { _, _ -> doPtpConnect(host, port) }
+                .setNeutralButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        doPtpConnect(host, port)
+    }
+
+    private fun doPtpConnect(host: String, port: Int) {
         hideKeyboard()
         connectJob?.cancel()
         connectJob = viewLifecycleOwner.lifecycleScope.launch {

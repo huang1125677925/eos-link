@@ -2,26 +2,39 @@ package com.eoslink.app.net
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
+import java.net.Inet4Address
 
 /**
  * Helpers for talking to the camera while the phone is joined to the camera's own
- * Wi-Fi hotspot (which has no internet access).
+ * Wi-Fi hotspot (which has no internet access). On many phones the "active" network is then
+ * mobile data, so every lookup here intentionally scans all networks for a Wi-Fi transport.
  */
 object WifiUtils {
 
-    /** Binds this process to the currently active Wi-Fi network so HTTP calls do not leak to mobile data. */
+    private fun wifiNetwork(cm: ConnectivityManager): Network? {
+        val active = cm.activeNetwork
+        if (active != null) {
+            val caps = cm.getNetworkCapabilities(active)
+            if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true) return active
+        }
+        @Suppress("DEPRECATION")
+        val all = cm.allNetworks
+        return all.firstOrNull {
+            cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }
+    }
+
+    /** Binds this process to the currently associated Wi-Fi network so sockets do not leak to mobile data. */
     fun bindToActiveWifi(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val wifiNetwork = cm.activeNetwork?.takeIf {
-            cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        } ?: cm.allNetworks.firstOrNull {
-            cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        } ?: return false
+        val network = wifiNetwork(cm) ?: return false
         return try {
-            cm.bindProcessToNetwork(wifiNetwork)
+            cm.bindProcessToNetwork(network)
         } catch (_: SecurityException) {
             false
         }
@@ -37,8 +50,31 @@ object WifiUtils {
 
     fun isOnWifi(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        return wifiNetwork(cm) != null
+    }
+
+    /** Link properties of the associated Wi-Fi network (works even when it has no internet). */
+    fun wifiLinkProperties(context: Context): LinkProperties? {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
+        val network = wifiNetwork(cm) ?: return null
+        return try {
+            cm.getLinkProperties(network)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** IPv4 address the phone holds on the Wi-Fi network (e.g. 192.168.3.138), or null. */
+    fun wifiIpAddress(context: Context): String? {
+        val lp = wifiLinkProperties(context) ?: return null
+        return try {
+            lp.linkAddresses
+                ?.mapNotNull { it.address as? Inet4Address }
+                ?.firstOrNull { !it.isLoopbackAddress }
+                ?.hostAddress
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** Current Wi-Fi SSID (without quotes), or null when unavailable / not on Wi-Fi. */
@@ -65,9 +101,7 @@ object WifiUtils {
      */
     @Suppress("DEPRECATION")
     fun localCameraCandidates(context: Context): List<String> {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return emptyList()
-        val network = cm.activeNetwork ?: return emptyList()
-        val lp = cm.getLinkProperties(network) ?: return emptyList()
+        val lp = wifiLinkProperties(context) ?: return emptyList()
         val hosts = LinkedHashSet<String>()
         try {
             lp.routes?.forEach { route ->
