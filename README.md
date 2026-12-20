@@ -1,6 +1,11 @@
 # EOS Link
 
-一个开源的 Android 应用：通过 **Canon CCAPI**（佳能官方 Camera Control API，HTTP + JSON）直连佳能相机，在手机上浏览相机里的照片和视频、批量导入原图到系统相册，并支持实时取景遥控拍摄。
+一个开源的 Android 应用：支持两种佳能 Wi-Fi 协议——
+
+- **CCAPI**（佳能官方 Camera Control API，HTTP + JSON）：面向 EOS M50 Mark II、R 系列等新机型，支持传图与实时取景遥控拍摄。
+- **PTP/IP**（端口 15740，实验性）：面向 **EOS M3、初代 EOS M50、M6、M5、M10、M100** 等没有 CCAPI 的老机型，支持浏览与批量下载照片/视频。
+
+可在手机上浏览相机里的照片和视频、批量导入原图到系统相册。
 
 界面与交互参考了应用商店里常见的第三方 “camera connect” 工具，但协议层完全基于佳能官方公开的 CCAPI 实现，**不需要根目录、不需要 PC 中转、不经过任何云端服务器**。
 
@@ -18,14 +23,22 @@
 | --- | --- | --- |
 | **EOS M50 Mark II** | ✅ 支持 | 很可能是你想说的型号（常被误叫成 M30 / M50 二代） |
 | **EOS M6 Mark II / EOS M200** | ✅ 支持 | 有 CCAPI |
-| **EOS M3 / 初代 M50 / M6 / M5 / M10 / M100 / M / M2** | ❌ 不支持 | 这些机型没有 CCAPI（佳能官方明确其不支持 CCAPI 遥控采集），只能使用佳能官方 Camera Connect 的私有 PTP/IP 协议，本应用未实现该协议 |
+| **EOS M3 / 初代 M50 / M6 / M5 / M10 / M100 / M / M2** | ⚠️ PTP/IP 实验模式 | 没有 CCAPI；在连接页切换到「PTP/IP」模式可尝试浏览/下载（标准 PTP/IP，仅传图，不支持遥控拍摄）；不稳定时请用官方 Camera Connect |
 | EOS R50 / R50 V、R10、R100、R7、R8、R6 系列、R5 系列、RP、R、R3、R1 | ✅ 支持 | 有 CCAPI |
 | EOS 90D、850D、200D II | ✅ 支持 | 有 CCAPI |
 | PowerShot G5 X Mark II、G7 X Mark III、SX70 HS、V10 等 | ✅ 支持 | 有 CCAPI（以佳能官方兼容列表为准） |
 
 **判断方法很简单**：在相机菜单里找有没有 `Camera Control API (CCAPI)` 这个选项。有，就能用 EOS Link；没有，就不行。
 
-**EOS M3 用户请注意**：EOS M3（2015 年发布）没有 CCAPI，因此无法用 EOS Link 连接。EOS M3 的 Wi-Fi 传图与手机遥控请使用佳能官方的 Canon Camera Connect（相机菜单 → Wi-Fi → 连接到智能手机）。
+**EOS M3 用户请注意（v1.1.0 起支持实验性 PTP/IP 传图）**：EOS M3（2015 年发布）没有 CCAPI，默认的 CCAPI 模式连不上，但可以使用新增的 PTP/IP 模式：
+
+1. 相机进入 Wi-Fi 菜单，选择连接到智能手机或电脑，让相机停留在遥控/等待连接画面（相机会显示自身 IP，例如 `192.168.1.x`）。
+2. 手机连接同一台路由器，或直接连接相机发出的 Wi-Fi 热点。
+3. 打开 EOS Link，在连接页顶部切换到「**PTP/IP（M3 / 老机型）**」，端口保持 `15740`。
+4. 点击「自动搜索局域网相机」，或手动输入相机屏幕上的 IP，然后连接。
+5. 连接成功后进入照片网格，多选并下载；照片保存到 `Pictures/EOS Link`，视频保存到 `Movies/EOS Link`。
+
+注意：PTP/IP 模式一次只能有一个客户端，请先关闭官方 Camera Connect、EOS Utility 等其他连接；该模式目前只做浏览与下载，不包含实时取景和快门遥控。由于开发环境没有 M3 真机，协议层仅通过脚本化回环测试验证，如遇连接或枚举失败，请提 Issue 并附上失败提示与相机固件版本。
 
 如果你手里确实是初代 EOS M50，那么任何第三方 App 都无法通过公开协议连接它，请使用佳能官方的 Camera Connect，或换一台支持 CCAPI 的机身。
 
@@ -34,6 +47,7 @@
 ## 功能
 
 - **一键连接相机**：自动识别当前 Wi-Fi 热点下的相机地址（先查 `ccapi/ver100/topurlfordev`，失败回退 `ccapi/`），也支持手动填写 IP / 端口 / 账号密码，以及 HTTP(8080) ↔ HTTPS(443) 自动重试。
+- **老机型 PTP/IP 模式**：连接页可切换协议；PTP/IP 默认端口 15740，支持网段扫描、PTP 会话、对象枚举、缩略图与原图流式下载（EOS M3 / 初代 M50 等）。
 - **设备状态**：显示相机型号、电池电量、存储卡剩余空间。
 - **图库浏览**：按文件夹（如 `DCIM/100CANON`）分页加载相机内容，缩略图懒加载，支持「全部 / 照片 / 视频」筛选、下拉刷新。
 - **批量导入原图**：多选 / 全选后一次性下载，2 路并发、实时进度条、失败重试；照片保存到系统相册 `Pictures/EOS Link`，视频保存到 `Movies/EOS Link`，RAW 等文件保存到 `Download/EOS Link`（Android 10+ 走 MediaStore，无需存储权限）。
@@ -93,7 +107,7 @@ echo "sdk.dir=/path/to/Android/sdk" > local.properties
 
 ## 测试
 
-项目包含 22 个 JVM 单元测试（`./gradlew :app:testDebugUnitTest`），不依赖真机：
+项目包含 29 个 JVM 单元测试（`./gradlew :app:testDebugUnitTest`），不依赖真机：
 
 | 测试类 | 数量 | 覆盖内容 |
 | --- | --- | --- |
@@ -101,8 +115,10 @@ echo "sdk.dir=/path/to/Android/sdk" > local.properties
 | `CcapiLocatorTest` | 6 | CCAPI 定位器解析、URL 绝对化、查询参数拼接 |
 | `DigestAuthTest` | 5 | HTTP Digest 认证（MD5 / qop=auth）响应头计算 |
 | `FileFormatTest` | 4 | 文件格式识别（照片 / 视频 / RAW / 音频）与容量格式化 |
+| `PtpCodecTest` | 5 | PTP 字符串、UINT32 数组、ObjectInfo / DeviceInfo 数据集解析 |
+| `PtpIpClientTest` | 2 | 本地 TCP 脚本相机：PTP/IP 握手、事件连接、对象枚举与分块流式下载、Init Fail 映射 |
 
-> 说明：开发环境没有可用的佳能真机与模拟器，协议层通过 MockWebServer 按 CCAPI 规范进行验证，界面逻辑经编译与 Lint 检查（0 Error）。首次在真机使用时如遇机型差异（例如实时取景参数、存储容量单位），欢迎提 Issue 反馈日志。
+> 说明：开发环境没有可用的佳能真机与模拟器，CCAPI 层通过 MockWebServer、PTP/IP 层通过本地 ServerSocket 脚本相机进行验证，界面逻辑经编译与 Lint 检查（0 Error）。首次在真机使用时如遇机型差异（例如实时取景参数、存储容量单位），欢迎提 Issue 反馈日志。
 
 ## 项目结构
 
@@ -116,14 +132,20 @@ app/src/main/java/com/eoslink/app/
 │   ├── CcapiClient.kt            # CCAPI 客户端：发现、信息、图库、下载、快门、实时取景
 │   ├── MediaSaver.kt             # 保存到系统相册（MediaStore / 旧版文件 + 媒体扫描）
 │   ├── CameraRepository.kt       # 连接状态、Wi-Fi 绑定、配置持久化、下载队列
-│   └── ThumbnailLoader.kt        # 缩略图 LruCache + 并发限制 + 复用校验
+│   ├── ThumbnailLoader.kt        # 缩略图 LruCache + 并发限制 + 复用校验
+│   └── ptp/
+│       ├── PtpModels.kt         # PTP 对象、设备信息与错误码映射
+│       ├── PtpCodec.kt          # PTP/IP 包头、PTP 字符串/数组/ObjectInfo 解析
+│       ├── PtpIpClient.kt       # TCP 15740 握手、事件连接、会话与流式下载
+│       └── PtpManager.kt        # 连接状态、网段扫描、缩略图与下载队列
 ├── net/WifiUtils.kt              # 读取当前 Wi-Fi、DHCP 网关 / DNS、绑定网络
 └── ui/
     ├── MainActivity.kt           # 底部导航
     ├── connect/ConnectFragment.kt
     ├── gallery/GalleryViewModel.kt · ContentAdapter.kt · GalleryFragment.kt
     ├── remote/RemoteFragment.kt
-    └── about/AboutFragment.kt
+    ├── about/AboutFragment.kt
+    └── ptp/PtpBrowseActivity.kt · PtpContentAdapter.kt  # PTP 照片网格与批量下载
 ```
 
 ## 技术实现要点
@@ -137,7 +159,7 @@ app/src/main/java/com/eoslink/app/
 
 ## 已知限制
 
-- 不支持旧机型（初代 EOS M50、M5、M6、M3 等）的私有 PTP/IP 协议。
+- PTP/IP 模式为实验性实现：覆盖标准浏览/下载流程，未实现佳能私有遥控扩展（实时取景、参数调节、快门），不同固件可能存在差异。
 - 一次只连接一台相机；实时取景分辨率固定为 `medium`，帧率取决于相机与 Wi-Fi 环境。
 - Release 构建未配置签名，仓库提供的是 debug 签名 APK。
 - 未在真机上做端到端测试（见「测试」一节说明）。

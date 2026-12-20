@@ -23,6 +23,8 @@ import com.eoslink.app.data.ConnectionState
 import com.eoslink.app.data.Format
 import com.eoslink.app.databinding.FragmentConnectBinding
 import com.eoslink.app.net.WifiUtils
+import com.eoslink.app.data.ptp.PtpManager
+import com.eoslink.app.ui.ptp.PtpBrowseActivity
 import com.eoslink.app.ui.MainActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
@@ -36,6 +38,8 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
     private val app get() = requireActivity().application as EosLinkApp
     private val repository get() = app.repository
     private var connectJob: Job? = null
+    private var scanJob: Job? = null
+    private var ptpMode = false
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -48,6 +52,8 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
         _binding = FragmentConnectBinding.bind(view)
 
         populateForm()
+        setupProtocolMode()
+        binding.btnPtpScan.setOnClickListener { scanPtpCamera() }
 
         binding.btnConnect.setOnClickListener { startConnect() }
         binding.btnOpenWifi.setOnClickListener { openWifiSettings() }
@@ -123,6 +129,10 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
     }
 
     private fun startConnect() {
+        if (ptpMode) {
+            startPtpConnect()
+            return
+        }
         val form = readForm() ?: return
         hideKeyboard()
         connectJob?.cancel()
@@ -142,6 +152,101 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
                 throw e
             } catch (e: Exception) {
                 showErrorDialog(e.message ?: "连接失败")
+            }
+        }
+    }
+
+    private fun setupProtocolMode() {
+        val prefs = requireContext().getSharedPreferences("eos_link_prefs", android.content.Context.MODE_PRIVATE)
+        ptpMode = prefs.getBoolean("ptp_mode", false)
+        if (ptpMode) binding.modeToggle.check(R.id.btnModePtp) else binding.modeToggle.check(R.id.btnModeCcapi)
+        applyProtocolMode(ptpMode)
+        binding.modeToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val ptp = checkedId == R.id.btnModePtp
+            if (ptp == ptpMode) return@addOnButtonCheckedListener
+            ptpMode = ptp
+            prefs.edit().putBoolean("ptp_mode", ptp).apply()
+            applyProtocolMode(ptp)
+        }
+    }
+
+    private fun applyProtocolMode(ptp: Boolean) {
+        val b = _binding ?: return
+        b.tvPtpHint.visibility = if (ptp) View.VISIBLE else View.GONE
+        b.btnPtpScan.visibility = if (ptp) View.VISIBLE else View.GONE
+        b.colUsername.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.labelPassword.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.etPassword.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.labelHttps.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.switchHttps.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.labelAuto.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.switchAutoDetect.visibility = if (ptp) View.GONE else View.VISIBLE
+        b.etPort.hint = if (ptp) "15740" else "8080"
+
+        val port = b.etPort.text?.toString()?.trim().orEmpty()
+        if (ptp && (port.isEmpty() || port == "8080" || port == "443")) {
+            b.etPort.setText("15740")
+        } else if (!ptp && port == "15740") {
+            b.etPort.setText("8080")
+        }
+        b.btnConnect.text = getString(if (ptp) R.string.ptp_connect else R.string.btn_connect)
+    }
+
+    private fun scanPtpCamera() {
+        scanJob?.cancel()
+        scanJob = viewLifecycleOwner.lifecycleScope.launch {
+            val btn = binding.btnPtpScan
+            btn.isEnabled = false
+            val original = getString(R.string.ptp_scan)
+            btn.text = getString(R.string.ptp_scanning)
+            try {
+                val found = PtpManager.scanNetwork(requireContext())
+                if (found != null) {
+                    binding.etHost.setText(found)
+                    Toast.makeText(requireContext(), "发现相机：$found", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(requireContext(), R.string.ptp_scan_not_found, Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                btn.isEnabled = true
+                btn.text = original
+            }
+        }
+    }
+
+    private fun startPtpConnect() {
+        val host = binding.etHost.text?.toString()?.trim().orEmpty()
+        if (host.isBlank()) {
+            binding.etHost.error = "请输入相机屏幕上显示的 IP 地址，或点击自动搜索"
+            binding.etHost.requestFocus()
+            return
+        }
+        val port = binding.etPort.text?.toString()?.trim()?.toIntOrNull() ?: 15740
+        hideKeyboard()
+        connectJob?.cancel()
+        connectJob = viewLifecycleOwner.lifecycleScope.launch {
+            binding.connectProgress.visibility = View.VISIBLE
+            binding.btnConnect.isEnabled = false
+            binding.btnConnect.text = getString(R.string.ptp_connecting)
+            try {
+                PtpManager.connect(requireContext(), host, port)
+                requireContext().getSharedPreferences("eos_link_prefs", android.content.Context.MODE_PRIVATE)
+                    .edit().putString("host", host).putInt("port", port).apply()
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.ptp_connected, PtpManager.connection.value.model),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                startActivity(Intent(requireContext(), PtpBrowseActivity::class.java))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                showErrorDialog(e.message ?: "PTP/IP 连接失败")
+            } finally {
+                binding.connectProgress.visibility = View.GONE
+                binding.btnConnect.isEnabled = true
+                binding.btnConnect.text = getString(R.string.ptp_connect)
             }
         }
     }
@@ -169,7 +274,11 @@ class ConnectFragment : Fragment(R.layout.fragment_connect) {
 
         b.connectProgress.visibility = if (state.connecting) View.VISIBLE else View.GONE
         b.btnConnect.isEnabled = !state.connecting
-        b.btnConnect.text = getString(if (state.connecting) R.string.btn_connecting else R.string.btn_connect)
+        b.btnConnect.text = when {
+            state.connecting -> getString(R.string.btn_connecting)
+            ptpMode -> getString(R.string.ptp_connect)
+            else -> getString(R.string.btn_connect)
+        }
         b.tvConnectingHint.visibility = if (state.connecting && state.connectingHint.isNotBlank()) View.VISIBLE else View.GONE
         b.tvConnectingHint.text = state.connectingHint
 

@@ -96,11 +96,38 @@
     <string name="about_steps_title">在相机上开启 CCAPI</string>
     <string name="about_steps">1. 打开相机，进入菜单中的「网络 / Wi-Fi 设置」（不同机型名称略有差异）。\n2. 找到「Camera Control API (CCAPI)」并进入，确认端口（默认 8080）以及用户名 / 密码（可不设置）。\n3. 选择通过 Wi-Fi 连接，相机进入等待连接状态，屏幕会显示 SSID（热点名称）和访问 URL，例如 http://192.168.1.2:8080。\n4. 在手机的 Wi-Fi 设置里连接相机热点，输入相机屏幕提示的密码（如有）。\n5. 回到 EOS Link 的「连接」页，确认 IP 与端口后点击「连接相机」。相机若弹出确认提示，请在相机上选择确定。\n6. 连接成功后进入「图库」，点选照片后点击「下载所选」，原图会保存到系统相册的 Pictures/EOS Link（视频在 Movies/EOS Link）。</string>
     <string name="about_compat_title">兼容机型说明</string>
-    <string name="about_compat">EOS Link 使用佳能公开的 Canon CCAPI（HTTP + JSON），因此只支持相机固件中提供「Camera Control API (CCAPI)」菜单的机型：EOS M50 Mark II、EOS M6 Mark II、EOS M200、EOS R50 / R50 V、R10、R100、R7、R8、R6 / R6 Mark II / R6 Mark III、R5 / R5 Mark II、RP、R、R3、R1、90D、850D、200D II、PowerShot G5 X Mark II / G7 X Mark III / SX70 HS / V10 等（以佳能官方兼容列表为准）。\n\n注意：佳能没有 EOS M30 这一型号。初代 EOS M50（以及 M6、M5、M3、M100 等更早的 M 系列）不支持 CCAPI，它们使用的是 Camera Connect 的私有 PTP/IP 协议，无法通过本应用连接。如果您的相机是初代 EOS M50，请确认型号；若为 EOS M50 Mark II 或更新机型即可使用。</string>
+    <string name="about_compat">EOS Link 使用佳能公开的 Canon CCAPI（HTTP + JSON），因此只支持相机固件中提供「Camera Control API (CCAPI)」菜单的机型：EOS M50 Mark II、EOS M6 Mark II、EOS M200、EOS R50 / R50 V、R10、R100、R7、R8、R6 / R6 Mark II / R6 Mark III、R5 / R5 Mark II、RP、R、R3、R1、90D、850D、200D II、PowerShot G5 X Mark II / G7 X Mark III / SX70 HS / V10 等（以佳能官方兼容列表为准）。\n\n注意：佳能没有 EOS M30 这一型号。EOS M3、初代 EOS M50、M6、M5、M10、M100 等更早机型不支持 CCAPI，但可在连接页切换到「PTP/IP」模式尝试传图（实验性：基于标准 PTP/IP 协议，支持浏览与下载照片/视频，暂不支持遥控拍摄）。若连接不稳定，请使用佳能官方 Camera Connect。EOS M50 Mark II、M6 Mark II、M200 及 R 系列请使用默认的 CCAPI 模式。</string>
     <string name="about_faq_title">常见问题</string>
-    <string name="about_faq">• 提示连接超时 / 无法连接：确认手机仍连接相机热点（相机热点无互联网是正常的）；相机不能熄屏或退出 CCAPI 等待画面；同一时间只能有一个客户端连接，请关闭佳能 Camera Connect 等其他 App。\n• 提示 401：相机 CCAPI 菜单里设置了用户名或密码，请在连接页填写一致；未设置则留空。\n• 提示 403：通常是被其他设备占用，关闭其他连接后重试，或重启相机 Wi-Fi。\n• 提示 404 / 完全搜不到相机：相机没有 CCAPI 接口。EOS M3、初代 EOS M50、M6、M5、M3、M10、M100 等老机型均不支持 CCAPI，请改用佳能官方 Camera Connect（相机菜单 → Wi-Fi → 连接到智能手机）。\n• 下载很慢：原图（尤其是 RAW / 视频）体积较大，请保持手机亮屏并靠近相机。\n• 图片保存位置：照片在 Pictures/EOS Link，视频在 Movies/EOS Link，RAW 等文件在 Download/EOS Link，可在系统相册或文件管理器中查看。</string>
+    <string name="about_faq">• 提示连接超时 / 无法连接：确认手机仍连接相机热点（相机热点无互联网是正常的）；相机不能熄屏或退出 CCAPI 等待画面；同一时间只能有一个客户端连接，请关闭佳能 Camera Connect 等其他 App。\n• 提示 401：相机 CCAPI 菜单里设置了用户名或密码，请在连接页填写一致；未设置则留空。\n• 提示 403：通常是被其他设备占用，关闭其他连接后重试，或重启相机 Wi-Fi。\n• EOS M3 / 初代 M50 等老机型：请在连接页顶部切换到「PTP/IP」模式，端口保持 15740；先在相机 Wi-Fi 菜单进入连接智能手机/电脑的遥控等待画面，并查看相机 IP，可点「自动搜索」或手动输入。连接前请关闭官方 Camera Connect 与其他电脑连接。
+• CCAPI 模式提示 404 / 完全搜不到相机：通常是机型不支持 CCAPI 或没有从 CCAPI 菜单进入等待画面；老机型请改用 PTP/IP 模式。\n• 下载很慢：原图（尤其是 RAW / 视频）体积较大，请保持手机亮屏并靠近相机。\n• 图片保存位置：照片在 Pictures/EOS Link，视频在 Movies/EOS Link，RAW 等文件在 Download/EOS Link，可在系统相册或文件管理器中查看。</string>
     <string name="about_privacy_title">权限与隐私</string>
     <string name="about_privacy">• 网络与 Wi-Fi：用于连接相机热点并访问相机上的 CCAPI 服务，所有请求只在手机与相机之间进行，不上传任何照片或信息到互联网。\n• 定位权限：仅用于读取当前连接的 Wi-Fi 名称（Android 系统要求），不会获取或上传位置。\n• 存储：用于把相机里的照片和视频保存到系统相册；Android 10 及以上不需要额外存储权限。\n• 相机账号密码只保存在本机 SharedPreferences 中，不会发送到除相机以外的任何服务器。</string>
     <string name="about_github">在 GitHub 上查看源码</string>
     <string name="about_version">EOS Link v%1$s · 基于 Canon CCAPI</string>
+
+    <!-- PTP/IP (EOS M3 and older bodies) -->
+    <string name="mode_ccapi">CCAPI 机型（M50 II / R 系列等）</string>
+    <string name="mode_ptp">PTP/IP（M3 / 初代 M50 等老机型）</string>
+    <string name="ptp_hint">EOS M3 等老机型使用 PTP/IP 协议（端口 15740）。请先在相机菜单中进入 Wi-Fi → 连接至智能手机/电脑的遥控画面，并在相机屏幕上查看其 IP 地址；手机与相机连接同一路由器或相机热点后再连接。</string>
+    <string name="ptp_scan">自动搜索局域网相机（端口 15740）</string>
+    <string name="ptp_scanning">正在搜索…</string>
+    <string name="ptp_scan_not_found">未在当前网段发现 PTP/IP 相机，请确认相机处于 Wi-Fi 遥控等待画面，并手动输入相机 IP</string>
+    <string name="ptp_connect">连接老款相机（PTP/IP）</string>
+    <string name="ptp_connecting">正在通过 PTP/IP 连接相机…</string>
+    <string name="ptp_connected">已通过 PTP/IP 连接 %1$s</string>
+    <string name="ptp_title">相机照片（PTP/IP）</string>
+    <string name="ptp_subtitle">%1$s · %2$s</string>
+    <string name="ptp_empty">相机中没有可显示的照片或视频</string>
+    <string name="ptp_not_connected">相机未连接，请返回重新连接</string>
+    <string name="ptp_select_all">全选</string>
+    <string name="ptp_clear_selection">取消全选</string>
+    <string name="ptp_selected_count">已选 %1$d 项</string>
+    <string name="ptp_download_selected">下载所选</string>
+    <string name="ptp_download_queued">已加入下载队列：%1$d 项</string>
+    <string name="ptp_download_done">已保存 %1$d 个文件到系统相册</string>
+    <string name="ptp_download_done_with_fail">成功 %1$d 个，失败 %2$d 个</string>
+    <string name="ptp_download_failed">下载失败，请重试</string>
+    <string name="ptp_load_failed">读取相机照片失败</string>
+    <string name="ptp_retry_hint">请确认相机仍在 Wi-Fi 遥控画面，然后重试</string>
+    <string name="ptp_disconnected_title">连接已断开</string>
 </resources>
