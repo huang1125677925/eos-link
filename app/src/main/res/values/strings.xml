@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EOS Link</string>
+    <string name="tab_connect">连接</string>
+    <string name="tab_gallery">图库</string>
+    <string name="tab_remote">拍摄</string>
+    <string name="tab_about">说明</string>
+
+    <!-- Connect -->
+    <string name="status_disconnected">未连接相机</string>
+    <string name="status_disconnected_sub">按下面两步连接相机 Wi-Fi 并输入相机地址</string>
+    <string name="status_connecting">正在连接…</string>
+    <string name="status_connected">已连接 %1$s</string>
+    <string name="status_connected_sub">可以浏览图库、下载照片或遥控拍摄</string>
+    <string name="label_model">型号</string>
+    <string name="label_serial">序列号</string>
+    <string name="label_firmware">固件</string>
+    <string name="label_api">API 版本</string>
+    <string name="label_battery">电池</string>
+    <string name="label_storage">存储卡</string>
+    <string name="btn_refresh_status">刷新状态</string>
+    <string name="btn_disconnect">断开连接</string>
+    <string name="step1_title">第 1 步 · 连接相机的 Wi-Fi</string>
+    <string name="wifi_not_connected">当前未连接 Wi-Fi</string>
+    <string name="wifi_connected">当前 Wi-Fi：%1$s</string>
+    <string name="wifi_unknown_name">已连接 Wi-Fi（名称不可见）</string>
+    <string name="wifi_hint_normal">请连接到相机热点（SSID 通常以 EOS 或 Canon 开头）</string>
+    <string name="wifi_hint_camera">看起来已连上相机热点，可以开始连接</string>
+    <string name="btn_open_wifi">打开系统 Wi-Fi 设置</string>
+    <string name="wifi_tip">在相机菜单里开启「Camera Control API (CCAPI)」并开始 Wi-Fi 连接，相机屏幕会显示 SSID 与访问地址。用手机连上相机热点后再回到这里。\n\n提示：相机热点不能上网，手机提示“无互联网连接”属于正常现象，请选择“保持连接”。</string>
+    <string name="step2_title">第 2 步 · 连接相机</string>
+    <string name="label_host">相机地址（IP）</string>
+    <string name="hint_host">192.168.1.2</string>
+    <string name="label_port">端口</string>
+    <string name="label_username">用户名（可留空）</string>
+    <string name="label_password">密码（可留空）</string>
+    <string name="switch_https">使用 HTTPS（相机自签证书）</string>
+    <string name="switch_auto">连接失败时自动探测本网段地址</string>
+    <string name="btn_connect">连接相机</string>
+    <string name="btn_connecting">正在连接…</string>
+    <string name="connect_tip">相机屏幕显示的访问地址通常形如 http://192.168.1.2:8080。如果相机屏幕弹出是否允许连接的提示，请在相机上选择「确定」。</string>
+    <string name="compat_tip">本应用通过 Canon CCAPI（Camera Control API）工作，仅支持在相机菜单中提供该功能的机型，例如 EOS M50 Mark II、M6 Mark II、M200、R50、R10、R7、R8、R6、R5、RP、90D、850D、200D II 等。初代 EOS M50 不支持 CCAPI。</string>
+    <string name="toast_connected">已连接 %1$s</string>
+    <string name="toast_disconnected">已断开连接</string>
+    <string name="error_title">连接失败</string>
+    <string name="error_title_load">读取失败</string>
+    <string name="btn_ok">知道了</string>
+    <string name="btn_cancel">取消</string>
+    <string name="btn_retry">重试</string>
+
+    <!-- Gallery -->
+    <string name="gallery_no_camera">尚未连接相机</string>
+    <string name="gallery_loading">正在读取相机目录…</string>
+    <string name="gallery_empty">相机存储卡里没有找到文件</string>
+    <string name="gallery_empty_filter">没有符合筛选条件的文件</string>
+    <string name="gallery_select_folder">选择文件夹</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_photo">照片</string>
+    <string name="filter_video">视频</string>
+    <string name="selected_count">已选 %1$d 项</string>
+    <string name="btn_select_all">全选</string>
+    <string name="btn_clear_selection">取消选择</string>
+    <string name="btn_download_count">下载所选 (%1$d)</string>
+    <string name="btn_open_album">打开系统相册</string>
+    <string name="download_finished">已保存到 %1$s</string>
+    <string name="download_partial">完成：成功 %1$d 个，失败 %2$d 个</string>
+    <string name="download_need_permission">需要存储权限才能保存到系统相册</string>
+    <string name="toast_select_first">请先点选要下载的照片或视频</string>
+    <string name="toast_no_items_to_download">所选文件都已下载完成</string>
+    <string name="preview_title">大图预览</string>
+    <string name="preview_loading">正在加载预览图…</string>
+    <string name="preview_download">下载原图</string>
+    <string name="preview_close">关闭</string>
+    <string name="preview_meta">%1$s · %2$s</string>
+    <string name="preview_meta_unknown">文件信息读取中…</string>
+    <string name="tag_done">已保存</string>
+    <string name="tag_failed">失败</string>
+
+    <!-- Remote -->
+    <string name="remote_live_hint">点击下方按钮开始实时取景</string>
+    <string name="remote_start_live">开始实时取景</string>
+    <string name="remote_stop_live">停止实时取景</string>
+    <string name="remote_live_on">实时取景中</string>
+    <string name="remote_live_error">实时取景中断，点击按钮重试</string>
+    <string name="remote_shutter">拍照</string>
+    <string name="remote_af">拍摄前自动对焦</string>
+    <string name="remote_tip">按快门后相机会拍摄并保存到存储卡，之后可到「图库」里下载。</string>
+    <string name="remote_unsupported">当前相机没有开放实时取景接口，仍可尝试使用快门按钮拍摄。</string>
+    <string name="remote_capture_success">已拍摄，照片已保存到相机存储卡</string>
+    <string name="remote_capture_failed">拍摄失败</string>
+    <string name="remote_go_gallery">去图库查看</string>
+    <string name="remote_battery">电池：%1$s</string>
+    <string name="remote_status">实时取景：%1$s</string>
+
+    <!-- About -->
+    <string name="about_steps_title">在相机上开启 CCAPI</string>
+    <string name="about_steps">1. 打开相机，进入菜单中的「网络 / Wi-Fi 设置」（不同机型名称略有差异）。\n2. 找到「Camera Control API (CCAPI)」并进入，确认端口（默认 8080）以及用户名 / 密码（可不设置）。\n3. 选择通过 Wi-Fi 连接，相机进入等待连接状态，屏幕会显示 SSID（热点名称）和访问 URL，例如 http://192.168.1.2:8080。\n4. 在手机的 Wi-Fi 设置里连接相机热点，输入相机屏幕提示的密码（如有）。\n5. 回到 EOS Link 的「连接」页，确认 IP 与端口后点击「连接相机」。相机若弹出确认提示，请在相机上选择确定。\n6. 连接成功后进入「图库」，点选照片后点击「下载所选」，原图会保存到系统相册的 Pictures/EOS Link（视频在 Movies/EOS Link）。</string>
+    <string name="about_compat_title">兼容机型说明</string>
+    <string name="about_compat">EOS Link 使用佳能公开的 Canon CCAPI（HTTP + JSON），因此只支持相机固件中提供「Camera Control API (CCAPI)」菜单的机型：EOS M50 Mark II、EOS M6 Mark II、EOS M200、EOS R50 / R50 V、R10、R100、R7、R8、R6 / R6 Mark II / R6 Mark III、R5 / R5 Mark II、RP、R、R3、R1、90D、850D、200D II、PowerShot G5 X Mark II / G7 X Mark III / SX70 HS / V10 等（以佳能官方兼容列表为准）。\n\n注意：佳能没有 EOS M30 这一型号。初代 EOS M50（以及 M6、M5、M3、M100 等更早的 M 系列）不支持 CCAPI，它们使用的是 Camera Connect 的私有 PTP/IP 协议，无法通过本应用连接。如果您的相机是初代 EOS M50，请确认型号；若为 EOS M50 Mark II 或更新机型即可使用。</string>
+    <string name="about_faq_title">常见问题</string>
+    <string name="about_faq">• 提示连接超时 / 无法连接：确认手机仍连接相机热点（相机热点无互联网是正常的）；相机不能熄屏或退出 CCAPI 等待画面；同一时间只能有一个客户端连接，请关闭佳能 Camera Connect 等其他 App。\n• 提示 401：相机 CCAPI 菜单里设置了用户名或密码，请在连接页填写一致；未设置则留空。\n• 提示 403：通常是被其他设备占用，关闭其他连接后重试，或重启相机 Wi-Fi。\n• 提示 404：相机没有 CCAPI 接口，通常是机型不支持或没有从 CCAPI 菜单进入等待连接状态。\n• 下载很慢：原图（尤其是 RAW / 视频）体积较大，请保持手机亮屏并靠近相机。\n• 图片保存位置：照片在 Pictures/EOS Link，视频在 Movies/EOS Link，RAW 等文件在 Download/EOS Link，可在系统相册或文件管理器中查看。</string>
+    <string name="about_privacy_title">权限与隐私</string>
+    <string name="about_privacy">• 网络与 Wi-Fi：用于连接相机热点并访问相机上的 CCAPI 服务，所有请求只在手机与相机之间进行，不上传任何照片或信息到互联网。\n• 定位权限：仅用于读取当前连接的 Wi-Fi 名称（Android 系统要求），不会获取或上传位置。\n• 存储：用于把相机里的照片和视频保存到系统相册；Android 10 及以上不需要额外存储权限。\n• 相机账号密码只保存在本机 SharedPreferences 中，不会发送到除相机以外的任何服务器。</string>
+    <string name="about_github">在 GitHub 上查看源码</string>
+    <string name="about_version">EOS Link v%1$s · 基于 Canon CCAPI</string>
+</resources>

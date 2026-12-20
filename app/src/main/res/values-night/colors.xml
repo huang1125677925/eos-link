@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page_bg">#0F1215</color>
+    <color name="card_bg">#181C21</color>
+    <color name="ink">#F2F4F7</color>
+    <color name="ink_secondary">#A6AFBB</color>
+    <color name="ink_tertiary">#6F7885</color>
+    <color name="divider">#2A3038</color>
+    <color name="brand_red_soft">#33EF5350</color>
+</resources>
