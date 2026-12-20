@@ -18,12 +18,14 @@
 | --- | --- | --- |
 | **EOS M50 Mark II** | ✅ 支持 | 很可能是你想说的型号（常被误叫成 M30 / M50 二代） |
 | **EOS M6 Mark II / EOS M200** | ✅ 支持 | 有 CCAPI |
-| **初代 EOS M50 / M6 / M5 / M3 / M100** | ❌ 不支持 | 这些机型没有 CCAPI，佳能官方 Camera Connect 走的是私有 PTP/IP 协议，本应用未实现该协议 |
+| **EOS M3 / 初代 M50 / M6 / M5 / M10 / M100 / M / M2** | ❌ 不支持 | 这些机型没有 CCAPI（佳能官方明确其不支持 CCAPI 遥控采集），只能使用佳能官方 Camera Connect 的私有 PTP/IP 协议，本应用未实现该协议 |
 | EOS R50 / R50 V、R10、R100、R7、R8、R6 系列、R5 系列、RP、R、R3、R1 | ✅ 支持 | 有 CCAPI |
 | EOS 90D、850D、200D II | ✅ 支持 | 有 CCAPI |
 | PowerShot G5 X Mark II、G7 X Mark III、SX70 HS、V10 等 | ✅ 支持 | 有 CCAPI（以佳能官方兼容列表为准） |
 
 **判断方法很简单**：在相机菜单里找有没有 `Camera Control API (CCAPI)` 这个选项。有，就能用 EOS Link；没有，就不行。
+
+**EOS M3 用户请注意**：EOS M3（2015 年发布）没有 CCAPI，因此无法用 EOS Link 连接。EOS M3 的 Wi-Fi 传图与手机遥控请使用佳能官方的 Canon Camera Connect（相机菜单 → Wi-Fi → 连接到智能手机）。
 
 如果你手里确实是初代 EOS M50，那么任何第三方 App 都无法通过公开协议连接它，请使用佳能官方的 Camera Connect，或换一台支持 CCAPI 的机身。
 
